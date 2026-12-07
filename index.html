@@ -41,7 +41,10 @@
     err.textContent = text;
     document.getElementById('bar').style.display = 'none';
   };
-  window.jrcGameReady = function () { loading.style.display = 'none'; };
+  window.jrcGameReady = function () {
+    what.textContent = 'Game ready';
+    loading.style.display = 'none';
+  };
   window.addEventListener('error', function (e) { window.jrcShowError(String(e.message || e)); });
   window.jrcGameEnded = function () {
     if (gameFailed) return;
@@ -69,11 +72,11 @@
   var pakProgress = 0, wasmProgress = 0;
   function showProgress() { fill.style.width = Math.round((pakProgress * 0.85 + wasmProgress * 0.15) * 100) + '%'; }
 
-  var pak = download('game.pak', function (p) { pakProgress = p; showProgress(); });
+  var pak = download('game.pak?v=web-2', function (p) { pakProgress = p; showProgress(); });
   // jrcgame.js (the engine) loads at the same time; it calls this when ready.
   window.jrcEngineLoaded = function () { start(createJRCGame({
     canvas: document.getElementById('canvas'),
-    locateFile: function (f) { return f; },
+    locateFile: function (f) { return f + '?v=web-2'; },
     print: function (t) { console.log(t); },
     printErr: function (t) { console.warn(t); },
     onAbort: function (r) { window.jrcShowError('The game stopped: ' + r); }
@@ -105,7 +108,7 @@
   }).catch(function (e) { window.jrcShowError(e.message || String(e)); }); }
 })();
 </script>
-<script src="jrcgame.js" async onload="jrcEngineLoaded()" onerror="jrcShowError('Could not load jrcgame.js.')"></script>
+<script src="jrcgame.js?v=web-2" async onload="jrcEngineLoaded()" onerror="jrcShowError('Could not load jrcgame.js.')"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', function () {

@@ -1,9 +1,10 @@
-const CACHE = 'jrc-game-v1';
+const CACHE = 'jrc-game-v2';
 const SHELL = [
   './',
   './index.html',
-  './jrcgame.js',
-  './jrcgame.wasm',
+  './jrcgame.js?v=web-2',
+  './jrcgame.wasm?v=web-2',
+  './game.pak?v=web-2',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -31,7 +32,7 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
-  event.respondWith(fetch(event.request).then(function (response) {
+  event.respondWith(fetch(event.request, {cache: 'no-cache'}).then(function (response) {
     if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
       var copy = response.clone();
       caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
