@@ -33,9 +33,22 @@
 (function () {
   var what = document.getElementById('what'), fill = document.getElementById('fill'), err = document.getElementById('error');
   var loading = document.getElementById('loading');
-  window.jrcShowError = function (text) { loading.style.display = 'flex'; what.textContent = 'Something went wrong'; err.textContent = text; };
+  var gameFailed = false;
+  window.jrcShowError = function (text) {
+    gameFailed = true;
+    loading.style.display = 'flex';
+    what.textContent = 'Something went wrong';
+    err.textContent = text;
+    document.getElementById('bar').style.display = 'none';
+  };
+  window.jrcGameReady = function () { loading.style.display = 'none'; };
   window.addEventListener('error', function (e) { window.jrcShowError(String(e.message || e)); });
-  window.jrcGameEnded = function () { loading.style.display = 'flex'; what.textContent = 'Thanks for playing!'; document.getElementById('bar').style.display = 'none'; };
+  window.jrcGameEnded = function () {
+    if (gameFailed) return;
+    loading.style.display = 'flex';
+    what.textContent = 'Thanks for playing!';
+    document.getElementById('bar').style.display = 'none';
+  };
 
   function download(url, onProgress) {
     return new Promise(function (resolve, reject) {
@@ -86,7 +99,7 @@
     }
     Module.FS.mkdirTree('/data');
     console.log('Unpacked ' + count + ' game files');
-    loading.style.display = 'none';
+    what.textContent = 'Starting…';
     document.getElementById('canvas').focus();
     Module.callMain([]);
   }).catch(function (e) { window.jrcShowError(e.message || String(e)); }); }
